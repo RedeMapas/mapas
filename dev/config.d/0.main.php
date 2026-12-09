@@ -29,6 +29,10 @@ return [
         'publishFolderCommand' => 'cp -R {IN} {PUBLISH_PATH}{FILENAME}'
     ],
 
+    /* ACTIVITYPUB */
+    'activitypub.enabled' => true,
+    'activitypub.domain'  => '',  // vazio = usa host de base.url automaticamente
+
     /* Define o header proxy para o IP */
     'app.proxyHeader' => env('PROXY_HEADER', ''),
 ];
