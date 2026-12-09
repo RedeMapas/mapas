@@ -916,7 +916,7 @@ class ApiQuery {
      * @param int|null $limit
      * @return string
      */
-    function getCacheKey($method, string $select = null, $offset = null, $limit = null, $dql = null, $params = null) {
+    function getCacheKey($method, ?string $select = null, $offset = null, $limit = null, $dql = null, $params = null) {
         if ($dql === null) {
             $dql = $this->getFindDQL($select);
         }
@@ -2115,11 +2115,11 @@ class ApiQuery {
                     if ($skip) {
                         continue;
                     } elseif ($selected) {
-                        $val = $entity[$prop];
+                        $val = $entity[$prop] ?? '';
                         $entity[$prop] = isset($subquery_result_index[$val]) ? $subquery_result_index[$val] : null;
                     } else {
                         $prop = $prop[0] == '_' ? substr($prop,1) : $prop;
-                        
+
                         $entity[$prop] = [];
                         foreach ($subquery_result_index as $k => $relation){
                             if($k == $entity[$this->pk] || $k == $entity){
