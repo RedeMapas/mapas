@@ -2382,8 +2382,11 @@ class App
                 $job->save(true);
             }
         } catch (\Exception $e) {
+            // Não usar print_r($e): o trace com argumentos arrasta App/EntityManager/grafo de
+            // entidades e estoura a memória do processo (ex.: job enfileirado com a transação
+            // marcada como rollback-only).
             $this->log->error(
-                "ERRO AO SALVAR JOB ($type_slug): " . print_r($e, true),
+                "ERRO AO SALVAR JOB ($type_slug): " . get_class($e) . ": " . $e->getMessage() . "\n" . $e->getTraceAsString(),
             );
         }
         return $job;
