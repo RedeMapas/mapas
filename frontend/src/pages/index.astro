@@ -1,0 +1,222 @@
+---
+import HomeLayout from '../layouts/HomeLayout.astro';
+
+const phpUrl = import.meta.env.PHP_API_URL || '';
+
+let opportunities: any[] = [];
+try {
+    const params = new URLSearchParams({
+        'status': 'EQ(1)',
+        '@limit': '3',
+        '@order': 'registrationTo ASC',
+        '@select': 'id,name,shortDescription,registrationTo,ownerEntity',
+    });
+    const res = await fetch(`${phpUrl}/api/opportunity/find?${params}`);
+    if (res.ok) opportunities = await res.json();
+} catch (_) {}
+
+function formatDate(dateStr: string | null): string {
+    if (!dateStr) return 'Prazo a confirmar';
+    const d = new Date(dateStr);
+    return `Até ${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+}
+
+const circuitsImg = 'https://rede.mapas.tec.br/wp-content/uploads/sites/11/2024/06/Mapas.jpg';
+---
+
+<HomeLayout title="Rede Mapas — A plataforma livre de cultura do Brasil">
+
+    <div class="flex items-center justify-center min-h-[60vh] bg-gradient-to-br from-[#0056c8] to-purple-700 text-white text-center">
+        <div class="w-full max-w-xl flex flex-col gap-4 py-16">
+            <p class="text-xs uppercase tracking-widest opacity-90">Rede Mapas</p>
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">A plataforma livre que conecta secretarias de cultura ao território brasileiro</h1>
+            <p class="text-base md:text-lg opacity-80 max-w-md">Editais rastreáveis, dados abertos e gestão territorial — tudo em um sistema público que já funciona em secretarias estaduais e municipais em todo o Brasil.</p>
+            <div class="flex flex-wrap gap-3 justify-center mt-2">
+                <a class="inline-flex items-center gap-1.5 text-sm font-semibold bg-emerald-600 text-white px-4 py-2 rounded-md hover:bg-emerald-700" href="/auth/login">Entrar</a>
+                <a class="inline-flex items-center gap-1.5 text-sm font-semibold border border-white/30 text-white px-4 py-2 rounded-md hover:bg-white/10" href="#gestores">Para gestores públicos →</a>
+            </div>
+            <span class="text-2xl opacity-40 animate-bounce block mt-2" aria-hidden="true">↓</span>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2">
+        <a class="bg-[#0056c8] text-white rounded-none p-8 md:p-10 hover:brightness-110 transition block" href="#gestores" aria-label="Sou gestor público — conhecer a solução">
+            <div class="p-6 max-w-md">
+                <span class="text-3xl opacity-90 mb-3" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                </span>
+                <h2 class="text-xl md:text-2xl font-bold">Sou gestor público</h2>
+                <p class="opacity-90">Gerencie editais, monitore indicadores territoriais e publique dados abertos com rastreabilidade para auditoria.</p>
+                <span class="text-sm font-bold uppercase tracking-wider border-b-2 border-white/40 pb-0.5 self-start">Conhecer a solução →</span>
+            </div>
+        </a>
+        <a class="bg-emerald-600 text-white rounded-none p-8 md:p-10 hover:brightness-110 transition block" href="#explorar" aria-label="Sou agente cultural — explorar conteúdo">
+            <div class="p-6 max-w-md">
+                <span class="text-3xl opacity-90 mb-3" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                </span>
+                <h2 class="text-xl md:text-2xl font-bold">Sou agente cultural</h2>
+                <p class="opacity-90">Descubra editais abertos, espaços culturais e eventos no seu território. Tudo em dados abertos, sem intermediários.</p>
+                <span class="text-sm font-bold uppercase tracking-wider border-b-2 border-white/40 pb-0.5 self-start">Explorar conteúdo →</span>
+            </div>
+        </a>
+    </div>
+
+    <section class="bg-white py-6 border-y border-gray-200">
+        <div class="w-full max-w-[1180px] mx-auto px-[4vw]">
+            <p class="text-xs uppercase tracking-widest text-gray-400 font-bold mb-4">Onde isso já funciona</p>
+            <ul class="grid grid-cols-2 md:grid-cols-4 gap-4" aria-label="Governos e instituições que usam a plataforma">
+                <li class="flex flex-col gap-0.5">
+                    <span class="font-bold text-sm">Governo do Pará</span>
+                    <span class="text-sm text-gray-500">Gestão territorial e editais</span>
+                </li>
+                <li class="flex flex-col gap-0.5">
+                    <span class="font-bold text-sm">Governo de Pernambuco</span>
+                    <span class="text-sm text-gray-500">Política cultural estadual</span>
+                </li>
+                <li class="flex flex-col gap-0.5">
+                    <span class="font-bold text-sm">Governo Federal</span>
+                    <span class="text-sm text-gray-500">Programa Cultura Viva</span>
+                </li>
+                <li class="flex flex-col gap-0.5">
+                    <span class="font-bold text-sm">Municípios em todo o Brasil</span>
+                    <span class="text-sm text-gray-500">Editais e mapeamento cultural</span>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="bg-gray-50 py-10" id="explorar">
+        <div class="w-full max-w-[1180px] mx-auto px-[4vw]">
+            <div class="flex items-baseline justify-between mb-6">
+                <h2 class="text-2xl md:text-3xl font-bold text-[#0056c8]">Editais abertos</h2>
+                <a class="text-sm font-bold text-[#0056c8] hover:underline" href="/busca#opportunity">Ver todos →</a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {opportunities.length === 0 ? (
+                    <div class="col-span-full text-gray-400 py-6">
+                        <p>Nenhum edital aberto no momento.</p>
+                    </div>
+                ) : (
+                    opportunities.map(op => (
+                        <article class="rounded-lg border border-gray-200 bg-white shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 overflow-hidden">
+                            <div class="bg-[#0056c8] px-4 py-2">
+                                <span class="text-xs font-bold text-white uppercase tracking-wider">{formatDate(op.registrationTo)}</span>
+                            </div>
+                            <div class="p-4 gap-1">
+                                <h3 class="text-base font-bold">{op.name}</h3>
+                                {op.ownerEntity?.name && <p class="text-sm text-gray-500">{op.ownerEntity.name}</p>}
+                                {op.shortDescription && <p class="text-sm text-gray-600 line-clamp-3">{op.shortDescription}</p>}
+                            </div>
+                            <a class="px-4 py-3 text-xs font-bold text-[#0056c8] uppercase tracking-wider border-t border-gray-100 hover:bg-[#0056c8]/5 min-h-[44px] flex items-center" href={`/oportunidade/${op.id}`}>Ver edital</a>
+                        </article>
+                    ))
+                )}
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-[#0056c8]/5 py-10 border-y border-[#0056c8]/10" id="gestores">
+        <div class="w-full max-w-[1180px] mx-auto px-[4vw]">
+            <h2 class="text-2xl md:text-3xl font-bold text-[#0056c8] mb-2">Para gestores públicos</h2>
+            <p class="text-gray-600 mb-8 max-w-2xl">Como secretarias de cultura usam o Mapas Culturais para executar política pública com rastreabilidade e transparência.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="flex flex-col gap-2">
+                    <span class="text-[#0056c8]" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    </span>
+                    <h3 class="font-bold text-[#0056c8]">Fomento e editais</h3>
+                    <p class="text-sm text-gray-600">Fluxos de inscrição colaborativos, avaliação por comissão e rastreabilidade de ponta a ponta.</p>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <span class="text-[#0056c8]" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    </span>
+                    <h3 class="font-bold text-[#0056c8]">Monitoramento territorial</h3>
+                    <p class="text-sm text-gray-600">Indicadores georreferenciados de agentes, espaços e eventos. Visão do território em tempo real.</p>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <span class="text-[#0056c8]" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    </span>
+                    <h3 class="font-bold text-[#0056c8]">Transparência pública</h3>
+                    <p class="text-sm text-gray-600">Dados abertos, API pública e registros auditáveis por cidadãos, parceiros e órgãos de controle.</p>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <span class="text-[#0056c8]" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+                    </span>
+                    <h3 class="font-bold text-[#0056c8]">Integração com outros sistemas</h3>
+                    <p class="text-sm text-gray-600">Interoperabilidade por API aberta com plataformas federais, municipais e estaduais.</p>
+                </div>
+            </div>
+            <div class="text-center">
+                <a class="inline-flex items-center gap-1.5 text-sm font-semibold bg-[#0056c8] text-white px-4 py-2 rounded-md hover:bg-[#004aa0]" href="/auth/register">Quero ativar no meu município</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-white py-10 border-y border-gray-200">
+        <div class="w-full max-w-[1180px] mx-auto px-[4vw]">
+            <h2 class="text-2xl md:text-3xl font-bold text-[#0056c8] mb-2">O que estamos construindo</h2>
+            <p class="text-gray-600 mb-8 max-w-2xl">Novidades em desenvolvimento pela comunidade Rede Mapas, com previsão para os próximos meses.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                    <div class="p-6">
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#0056c8]/10 text-[#0056c8]">Em breve</span>
+                        <h3 class="text-base font-bold mt-2">Status ao vivo de eventos públicos</h3>
+                        <p class="text-sm text-gray-600 mt-1">Produtores de campo vão poder publicar atualizações de status de eventos em tempo real — atrasos, cancelamentos, andamento.</p>
+                    </div>
+                </div>
+                <div class="rounded-lg border border-gray-200 bg-white shadow-sm">
+                    <div class="p-6">
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#0056c8]/10 text-[#0056c8]">Em breve</span>
+                        <h3 class="text-base font-bold mt-2">Painel de defensibilidade de editais</h3>
+                        <p class="text-sm text-gray-600 mt-1">Coordenadores vão poder revisar a classificação, flags de anomalia e variância entre avaliadores diretamente no sistema.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-neutral text-gray-200 py-10" id="mapa">
+        <div class="w-full max-w-[1180px] mx-auto px-[4vw]">
+            <h2 class="text-2xl md:text-3xl font-bold mb-3">Cartografia do território brasileiro</h2>
+            <p class="opacity-80 mb-6 max-w-xl">Dados georreferenciados de agentes, espaços e eventos em todo o Brasil — todos abertos, todos verificáveis.</p>
+            <div class="rounded-lg overflow-hidden border border-white/15 h-[400px]">
+                <iframe src="/busca#agents" title="Mapa colaborativo Rede Mapas" loading="lazy" allowfullscreen class="w-full h-full border-0 block"></iframe>
+            </div>
+            <div class="text-right mt-5">
+                <a class="inline-flex items-center gap-1.5 text-sm font-semibold border border-white/30 text-white px-4 py-2 rounded-md hover:bg-white/10" href="/busca#agents">Abrir mapa completo →</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-white py-10 border-t border-gray-200" id="comunidade">
+        <div class="w-full max-w-[1180px] mx-auto px-[4vw]">
+            <div class="grid grid-cols-1 md:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-[#0056c8] mb-4">Software livre, comunidade aberta, evolução contínua</h2>
+                    <p class="text-gray-600 mb-3">O Mapas Culturais é desenvolvido em comunidade: governos, universidades e organizações da sociedade civil contribuem com código, dados e governança.</p>
+                    <p class="text-gray-600 mb-4">Qualquer município pode adotar, adaptar e contribuir de volta. O conhecimento não fica preso em nenhum fornecedor.</p>
+                    <a class="inline-flex items-center gap-1.5 text-sm font-semibold bg-[#0056c8] text-white px-4 py-2 rounded-md hover:bg-[#004aa0]" href="https://rede.mapas.tec.br/" target="_blank" rel="noopener noreferrer">Conhecer a Rede Mapas</a>
+                </div>
+                <div>
+                    <img src={circuitsImg} alt="Comunidade Rede Mapas — governos, universidades e organizações colaborando" loading="lazy" class="w-full rounded-lg" />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-gradient-to-br from-[#0056c8] to-emerald-600 text-white py-12">
+        <div class="w-full max-w-[1180px] mx-auto px-[4vw] text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6">Pronto para começar?</h2>
+            <div class="flex flex-wrap gap-4 justify-center mb-4">
+                <a class="inline-flex items-center gap-1.5 text-sm font-semibold bg-white text-[#0056c8] px-4 py-2 rounded-md hover:bg-gray-50" href="/auth/register">Cadastre-se como agente cultural</a>
+                <a class="inline-flex items-center gap-1.5 text-sm font-semibold border-2 border-white/50 text-white px-4 py-2 rounded-md hover:bg-white/10" href="https://rede.mapas.tec.br/" target="_blank" rel="noopener noreferrer">Fale com nossa equipe</a>
+            </div>
+            <p class="text-sm opacity-60">Para gestores públicos: fale com nossa equipe para ativar a plataforma no seu município</p>
+        </div>
+    </section>
+
+</HomeLayout>

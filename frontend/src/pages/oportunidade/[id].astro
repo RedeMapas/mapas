@@ -1,0 +1,66 @@
+---
+import HomeLayout from '../../layouts/HomeLayout.astro';
+import OpportunityDashboard from '../../components/opportunity/OpportunityDashboard';
+
+const { id } = Astro.params;
+const phpUrl = import.meta.env.PHP_API_URL || '';
+
+const oppFields = 'id,name,shortDescription,longDescription,registrationFrom,registrationTo,status,ownerEntity,type';
+let opp: any = null;
+let notFound = false;
+
+try {
+    const res = await fetch(`${phpUrl}/api/opportunity/${id}?@select=${oppFields}`);
+    if (res.status === 404) {
+        notFound = true;
+    } else if (res.ok) {
+        opp = await res.json();
+    }
+} catch (_) {}
+
+let registrations: any[] = [];
+let evaluations: any[] = [];
+let committee: any[] = [];
+
+if (opp && !notFound) {
+    try {
+        const regRes = await fetch(`${phpUrl}/api/registration/find?opportunity=EQ(${id})&@select=id,number,agent,status,category,consolidatedResult,createTimestamp&@limit=100&@order=createTimestamp+DESC&status=GTE(-10)`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        if (regRes.ok) registrations = await regRes.json();
+    } catch (_) {}
+
+    try {
+        const evalRes = await fetch(`${phpUrl}/api/opportunity/${id}/findEvaluations`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        if (evalRes.ok) {
+            const evalData = await evalRes.json();
+            evaluations = Array.isArray(evalData) ? evalData : [];
+        }
+    } catch (_) {}
+
+    try {
+        const commRes = await fetch(`${phpUrl}/api/opportunity/${id}/committee`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        if (commRes.ok) committee = await commRes.json();
+    } catch (_) {}
+}
+
+const title = opp ? `${opp.name} — Rede Mapas` : 'Edital não encontrado — Rede Mapas';
+const dashboardData = opp ? { opportunity: opp, registrations, registrationsTotal: registrations.length, evaluations, committee } : null;
+---
+
+<HomeLayout title={title}>
+    {notFound || !opp ? (
+        <div className="max-w-7xl mx-auto px-4 lg:px-8 py-16 text-center">
+            <p className="text-5xl mb-4">📄</p>
+            <h1 className="text-2xl font-bold text-gray-900">Edital não encontrado</h1>
+            <p className="text-gray-500 mt-2">O edital com ID <strong>{id}</strong> não existe ou foi removido.</p>
+            <a className="inline-flex items-center gap-1.5 text-sm font-semibold bg-[#0056c8] text-white px-4 py-2 rounded-md mt-6 hover:bg-[#004aa0] no-underline" href="/entidades">← Voltar para editais</a>
+        </div>
+    ) : (
+        <OpportunityDashboard client:load data={dashboardData!} />
+    )}
+</HomeLayout>

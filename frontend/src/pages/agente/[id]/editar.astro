@@ -1,0 +1,9 @@
+---
+import HomeLayout from '../../../layouts/HomeLayout.astro';
+import AgentEditor from '../../../components/agent/AgentEditor';
+const { id } = Astro.params;
+---
+
+<HomeLayout title="Editar agente — Rede Mapas">
+    <AgentEditor client:load agentId={id!} />
+</HomeLayout>
