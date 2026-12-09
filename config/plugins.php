@@ -5,7 +5,8 @@ return [
          'MultipleLocalAuth',
          'AdminLoginAsUser',
          'RecreatePCacheOnLogin',
-         'SpamDetector'
+         'SpamDetector',
+         'ActivityPub'
          /* 'MapasNetwork' => [ */
          /*     'namespace' => 'MapasNetwork', */
          /*     'config' => [ */
