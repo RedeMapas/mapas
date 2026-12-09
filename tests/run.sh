@@ -31,5 +31,5 @@ if [ $BUILD = "1" ]; then
 fi
 
 docker compose down --remove-orphans
-docker compose run --service-ports mapas phpunit /var/www/tests $@
+docker compose run --service-ports mapas phpunit $@
 cd $CDIR
