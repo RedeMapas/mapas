@@ -84,43 +84,47 @@ $default_headers[] = [
 ];
 
 // Função para separar campos no select
-function splitSelectFields($str) {
-    $len = strlen($str);
-    $fields = [];
-    $current = '';
-    $depth = 0;
-    for ($i = 0; $i < $len; $i++) {
-        $char = $str[$i];
-        if ($char === ',' && $depth === 0) {
-            $fields[] = trim($current);
-            $current = '';
-        } else {
-            if ($char === '{') $depth++;
-            elseif ($char === '}') $depth--;
-            $current .= $char;
+if (!function_exists('splitSelectFields')) {
+    function splitSelectFields($str) {
+        $len = strlen($str);
+        $fields = [];
+        $current = '';
+        $depth = 0;
+        for ($i = 0; $i < $len; $i++) {
+            $char = $str[$i];
+            if ($char === ',' && $depth === 0) {
+                $fields[] = trim($current);
+                $current = '';
+            } else {
+                if ($char === '{') $depth++;
+                elseif ($char === '}') $depth--;
+                $current .= $char;
+            }
         }
+        if ($current !== '') $fields[] = trim($current);
+        return $fields;
     }
-    if ($current !== '') $fields[] = trim($current);
-    return $fields;
 }
 
 // Processa campo para parent/children
-function parseField($field) {
-    $parent = $field;
-    $children = [];
-    if (strpos($field, '.{') !== false) {
-        [$parentPart, $childrenPart] = explode('.{', $field, 2);
-        $childrenPart = rtrim($childrenPart, '}');
-        $parent = rtrim($parentPart, '?');
-        $children = array_map('trim', explode(',', $childrenPart));
-    } elseif (strpos($field, '.') !== false) {
-        [$parentPart, $child] = explode('.', $field, 2);
-        $parent = rtrim($parentPart, '?');
-        $children = [trim($child)];
-    } else {
-        $parent = rtrim($field, '?');
+if (!function_exists('parseField')) {
+    function parseField($field) {
+        $parent = $field;
+        $children = [];
+        if (strpos($field, '.{') !== false) {
+            [$parentPart, $childrenPart] = explode('.{', $field, 2);
+            $childrenPart = rtrim($childrenPart, '}');
+            $parent = rtrim($parentPart, '?');
+            $children = array_map('trim', explode(',', $childrenPart));
+        } elseif (strpos($field, '.') !== false) {
+            [$parentPart, $child] = explode('.', $field, 2);
+            $parent = rtrim($parentPart, '?');
+            $children = [trim($child)];
+        } else {
+            $parent = rtrim($field, '?');
+        }
+        return ['parent' => $parent, 'children' => $children];
     }
-    return ['parent' => $parent, 'children' => $children];
 }
 
 // Processa o default_select original
